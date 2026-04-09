@@ -4,7 +4,8 @@ import {
     Calendar,
     AlertCircle,
     Send,
-    CheckCircle
+    CheckCircle,
+    MapPin
 } from 'lucide-react';
 import { classifyIssue } from '../services/aiService';
 import { reportIncident, listenToVenueState, type VenueNode } from '../services/venueService';
@@ -56,6 +57,18 @@ const ParticipantDashboard: React.FC = () => {
 
     return (
         <div className="min-h-screen w-full bg-[#020617] text-slate-100 flex flex-col h-screen overflow-hidden">
+            {/* Branding Header */}
+            <header className="p-4 glass-dark border-b border-white/5 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/20">
+                        <MapPin className="text-white w-5 h-5" />
+                    </div>
+                    <span className="font-bold text-lg tracking-tight">VenueIQ</span>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-[10px] font-bold text-slate-400">
+                    JD
+                </div>
+            </header>
 
             {/* Main Content Area */}
             <main className="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar pb-24">
