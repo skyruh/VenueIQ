@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
     Map as MapIcon,
-    Clock,
     Calendar,
     AlertCircle,
     Send,
@@ -57,14 +56,6 @@ const ParticipantDashboard: React.FC = () => {
 
     return (
         <div className="min-h-screen w-full bg-[#020617] text-slate-100 flex flex-col h-screen overflow-hidden">
-            {/* Dynamic Header */}
-            <header className="p-4 md:p-6 glass-dark border-b border-white/5 shrink-0">
-                <h1 className="text-lg md:text-xl font-bold flex items-center gap-2">
-                    <Clock className="text-indigo-400 w-4 h-4 md:w-5 md:h-5" />
-                    Entry Updates
-                </h1>
-                <p className="text-[10px] md:text-xs text-slate-500 mt-1">Recommended: <span className="text-indigo-400 font-bold">Gate A (North)</span></p>
-            </header>
 
             {/* Main Content Area */}
             <main className="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar pb-24">
