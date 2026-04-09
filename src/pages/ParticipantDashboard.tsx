@@ -86,7 +86,7 @@ const ParticipantDashboard: React.FC = () => {
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <div className={`text-lg font-bold ${node.avgWaitTime > 15 ? 'text-red-400' : 'text-slate-100'}`}>{node.avgWaitTime}m</div>
+                                            <div className={`text-lg font-bold ${node.avgWaitTime > 15 ? 'text-red-400' : 'text-slate-100'}`}>{node.avgWaitTime} mins</div>
                                             <div className="text-[10px] text-slate-600 uppercase tracking-tighter">Est. Wait</div>
                                         </div>
                                     </div>

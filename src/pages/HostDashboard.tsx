@@ -80,7 +80,7 @@ const HostDashboard: React.FC = () => {
                                         <span className="text-slate-400 text-xs md:text-sm">{node.name}</span>
                                         <Clock className={`w-3 h-3 md:w-4 md:h-4 ${node.avgWaitTime > 15 ? 'text-red-500 font-bold' : 'text-blue-400'}`} />
                                     </div>
-                                    <div className="text-xl md:text-2xl font-bold">{node.avgWaitTime}m</div>
+                                    <div className="text-xl md:text-2xl font-bold">{node.avgWaitTime} mins</div>
                                     <div className="text-[9px] md:text-[10px] text-slate-500 font-medium">{node.crowdCount} attendees • {node.staffCount} staff</div>
                                 </div>
                             )) : (
@@ -130,7 +130,7 @@ const HostDashboard: React.FC = () => {
                         <div className="flex gap-3 md:gap-4">
                             <div className="text-center">
                                 <div className="text-[9px] md:text-[10px] text-slate-500 uppercase">Wait</div>
-                                <div className="text-xs md:text-sm font-bold text-red-400">22m</div>
+                                <div className="text-xs md:text-sm font-bold text-red-400">22 mins</div>
                             </div>
                             <div className="text-center border-l border-white/10 pl-3 md:pl-4">
                                 <div className="text-[9px] md:text-[10px] text-slate-500 uppercase">Input</div>
@@ -170,7 +170,7 @@ const HostDashboard: React.FC = () => {
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <TrendingDown className="w-3 h-3 text-emerald-400" />
-                                            <span className="text-[10px] text-emerald-400">-12m wait time</span>
+                                            <span className="text-[10px] text-emerald-400">-12 mins wait time</span>
                                         </div>
                                         <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-indigo-400 transition-colors" />
                                     </div>
