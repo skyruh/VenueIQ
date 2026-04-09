@@ -1,0 +1,195 @@
+import React, { useState, useEffect } from 'react';
+import {
+    Map as MapIcon,
+    Clock,
+    Calendar,
+    AlertCircle,
+    Send,
+    CheckCircle
+} from 'lucide-react';
+import { classifyIssue } from '../services/aiService';
+import { reportIncident, listenToVenueState, type VenueNode } from '../services/venueService';
+
+const ParticipantDashboard: React.FC = () => {
+    const fallbackNodes: VenueNode[] = [
+        { id: '1', name: 'Gate 42 (Main)', avgWaitTime: 22, crowdCount: 800, staffCount: 1, lastUpdated: Date.now() },
+        { id: '2', name: 'Gate A (North)', avgWaitTime: 5, crowdCount: 150, staffCount: 2, lastUpdated: Date.now() },
+        { id: '3', name: 'Gate B (South)', avgWaitTime: 12, crowdCount: 400, staffCount: 1, lastUpdated: Date.now() }
+    ];
+
+    const [activeTab, setActiveTab] = useState<'map' | 'schedule' | 'report'>('map');
+    const [reportText, setReportText] = useState('');
+    const [isReporting, setIsReporting] = useState(false);
+    const [reportSuccess, setReportSuccess] = useState(false);
+    const [nodes, setNodes] = useState<VenueNode[]>(fallbackNodes);
+
+    useEffect(() => {
+        const unsubscribe = listenToVenueState((data) => {
+            if (data && data.length > 0) {
+                setNodes(data);
+            }
+        });
+        return () => unsubscribe();
+    }, []);
+
+    const handleReport = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsReporting(true);
+
+        try {
+            const triage = await classifyIssue(reportText);
+            await reportIncident({
+                description: reportText,
+                category: triage.category,
+                urgency: triage.urgency,
+                location: 'Current Location',
+            });
+
+            setReportSuccess(true);
+            setReportText('');
+            setTimeout(() => setReportSuccess(false), 3000);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setIsReporting(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen w-full bg-[#020617] text-slate-100 flex flex-col h-screen overflow-hidden">
+            {/* Dynamic Header */}
+            <header className="p-4 md:p-6 glass-dark border-b border-white/5 shrink-0">
+                <h1 className="text-lg md:text-xl font-bold flex items-center gap-2">
+                    <Clock className="text-indigo-400 w-4 h-4 md:w-5 md:h-5" />
+                    Entry Updates
+                </h1>
+                <p className="text-[10px] md:text-xs text-slate-500 mt-1">Recommended: <span className="text-indigo-400 font-bold">Gate A (North)</span></p>
+            </header>
+
+            {/* Main Content Area */}
+            <main className="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar pb-24">
+                {activeTab === 'map' && (
+                    <div className="space-y-6">
+                        <div className="glass p-5 rounded-3xl space-y-4 border-indigo-500/20">
+                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500">Live Entrances</h2>
+                            <div className="space-y-3">
+                                {nodes.map(node => (
+                                    <div key={node.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5">
+                                        <div>
+                                            <div className="text-sm font-semibold">{node.name}</div>
+                                            <div className={`text-[10px] ${node.avgWaitTime > 15 ? 'text-amber-400 font-bold' : 'text-slate-500'}`}>
+                                                {node.avgWaitTime > 15 ? '• HIGH SURGE' : '• Normal Traffic'}
+                                            </div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className={`text-lg font-bold ${node.avgWaitTime > 15 ? 'text-red-400' : 'text-slate-100'}`}>{node.avgWaitTime}m</div>
+                                            <div className="text-[10px] text-slate-600 uppercase tracking-tighter">Est. Wait</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="glass aspect-video rounded-3xl bg-slate-900 border border-white/5 flex items-center justify-center relative overflow-hidden group">
+                            <MapIcon className="w-12 h-12 text-slate-800" />
+                            <span className="text-xs font-bold text-slate-600 mt-2 block w-full text-center">Interactive Venue Map (Offline Ready)</span>
+                            <div className="absolute inset-0 bg-indigo-500/5 group-hover:bg-transparent transition-colors" />
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'schedule' && (
+                    <div className="space-y-4">
+                        <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 px-2">Event Timeline</h2>
+                        {[
+                            { time: '08:00 PM', event: 'Main Performance Starts' },
+                            { time: '09:30 PM', event: 'Half-time Networking' },
+                            { time: '11:00 PM', event: 'Closing Ceremony' },
+                        ].map((item, idx) => (
+                            <div key={idx} className="flex gap-4 p-4 rounded-2xl glass border-white/5">
+                                <div className="text-indigo-400 font-mono text-sm border-r border-white/10 pr-4">{item.time}</div>
+                                <div className="text-sm font-semibold text-slate-200">{item.event}</div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {activeTab === 'report' && (
+                    <div className="space-y-6">
+                        <div className="glass p-6 rounded-3xl border-indigo-500/30">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 flex items-center justify-center">
+                                    <AlertCircle className="text-indigo-400 w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h2 className="font-bold">AI Support Portal</h2>
+                                    <p className="text-[10px] text-slate-500">Report medical, safety, or facility issues.</p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={handleReport} className="space-y-4">
+                                <textarea
+                                    value={reportText}
+                                    onChange={(e) => setReportText(e.target.value)}
+                                    placeholder="Describe the issue... (e.g. 'Water spill at block 3')"
+                                    className="w-full bg-slate-900 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 min-h-[120px]"
+                                    required
+                                />
+                                <button
+                                    disabled={isReporting || reportSuccess}
+                                    className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-600/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+                                >
+                                    {isReporting ? (
+                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    ) : reportSuccess ? (
+                                        <>
+                                            <CheckCircle className="w-5 h-5" />
+                                            Report Received
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send className="w-4 h-4" />
+                                            Submit Report
+                                        </>
+                                    )}
+                                </button>
+                            </form>
+                            {!reportSuccess && (
+                                <p className="text-[10px] text-center text-slate-600 mt-4 italic">
+                                    VenueIQ AI will automatically route your report to the nearest staff unit.
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </main>
+
+            {/* Bottom Navigation */}
+            <nav className="fixed bottom-0 left-0 right-0 glass-dark border-t border-white/5 h-20 px-6 flex items-center justify-between z-50">
+                <button
+                    onClick={() => setActiveTab('map')}
+                    className={`flex flex-col items-center gap-1 ${activeTab === 'map' ? 'text-indigo-400' : 'text-slate-500'}`}
+                >
+                    <MapIcon className="w-5 h-5" />
+                    <span className="text-[10px] font-bold uppercase tracking-tighter">Status</span>
+                </button>
+                <button
+                    onClick={() => setActiveTab('schedule')}
+                    className={`flex flex-col items-center gap-1 ${activeTab === 'schedule' ? 'text-indigo-400' : 'text-slate-500'}`}
+                >
+                    <Calendar className="w-5 h-5" />
+                    <span className="text-[10px] font-bold uppercase tracking-tighter">Schedule</span>
+                </button>
+                <button
+                    onClick={() => setActiveTab('report')}
+                    className={`flex flex-col items-center gap-1 ${activeTab === 'report' ? 'text-indigo-400' : 'text-slate-500'}`}
+                >
+                    <AlertCircle className="w-5 h-5" />
+                    <span className="text-[10px] font-bold uppercase tracking-tighter">Report</span>
+                </button>
+            </nav>
+        </div>
+    );
+};
+
+export default ParticipantDashboard;
