@@ -5,7 +5,8 @@ import {
     AlertCircle,
     Send,
     CheckCircle,
-    MapPin
+    MapPin,
+    Construction
 } from 'lucide-react';
 import { classifyIssue } from '../services/aiService';
 import { reportIncident, listenToVenueState, type VenueNode } from '../services/venueService';
@@ -94,10 +95,13 @@ const ParticipantDashboard: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className="glass aspect-video rounded-3xl bg-slate-900 border border-white/5 flex items-center justify-center relative overflow-hidden group">
-                            <MapIcon className="w-12 h-12 text-slate-800" />
-                            <span className="text-xs font-bold text-slate-600 mt-2 block w-full text-center">Interactive Venue Map (Under Development)</span>
-                            <div className="absolute inset-0 bg-indigo-500/5 group-hover:bg-transparent transition-colors" />
+                        <div className="flex flex-col items-center gap-4 text-slate-700">
+                            <Construction className="w-12 h-12 opacity-20" />
+                            <div className="flex items-center gap-2">
+                                <Construction className="w-4 h-4" />
+                                <span className="text-xs font-bold uppercase tracking-widest">Interactive Venue Map (Under Development)</span>
+                                <Construction className="w-4 h-4" />
+                            </div>
                         </div>
                     </div>
                 )}

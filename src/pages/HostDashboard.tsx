@@ -6,7 +6,8 @@ import {
     Zap,
     ShieldAlert,
     ChevronRight,
-    TrendingDown
+    TrendingDown,
+    Construction
 } from 'lucide-react';
 import { listenToVenueState, triggerEmergency, type VenueNode } from '../services/venueService';
 import { getStaffReassignmentSuggestions } from '../services/aiService';
@@ -113,9 +114,13 @@ const HostDashboard: React.FC = () => {
                     </div>
 
                     <div className="flex-1 bg-slate-900 flex items-center justify-center relative">
-                        <div className="flex flex-col items-center gap-2">
-                            <MapIcon className="w-16 h-16 md:w-24 md:h-24 text-slate-800/40" />
-                            <span className="text-[10px] md:text-xs font-bold text-slate-700 tracking-widest uppercase">Map System (Under Development)</span>
+                        <div className="flex flex-col items-center gap-3">
+                            <Construction className="w-16 h-16 md:w-20 md:h-20 text-slate-800/40" />
+                            <div className="flex items-center gap-2 text-slate-700">
+                                <Construction className="w-3 h-3" />
+                                <span className="text-[10px] md:text-xs font-bold tracking-widest uppercase text-center">Map System (Under Development)</span>
+                                <Construction className="w-3 h-3" />
+                            </div>
                         </div>
                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/50 pointer-events-none" />
 
