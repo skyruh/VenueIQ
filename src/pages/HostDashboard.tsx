@@ -113,7 +113,10 @@ const HostDashboard: React.FC = () => {
                     </div>
 
                     <div className="flex-1 bg-slate-900 flex items-center justify-center relative">
-                        <MapIcon className="w-16 h-16 md:w-24 md:h-24 text-slate-800/40" />
+                        <div className="flex flex-col items-center gap-2">
+                            <MapIcon className="w-16 h-16 md:w-24 md:h-24 text-slate-800/40" />
+                            <span className="text-[10px] md:text-xs font-bold text-slate-700 tracking-widest uppercase">Map System (Under Development)</span>
+                        </div>
                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/50 pointer-events-none" />
 
                         {/* Pulsing Hotspot Marker Example */}

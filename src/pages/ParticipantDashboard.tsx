@@ -96,7 +96,7 @@ const ParticipantDashboard: React.FC = () => {
 
                         <div className="glass aspect-video rounded-3xl bg-slate-900 border border-white/5 flex items-center justify-center relative overflow-hidden group">
                             <MapIcon className="w-12 h-12 text-slate-800" />
-                            <span className="text-xs font-bold text-slate-600 mt-2 block w-full text-center">Interactive Venue Map (Offline Ready)</span>
+                            <span className="text-xs font-bold text-slate-600 mt-2 block w-full text-center">Interactive Venue Map (Under Development)</span>
                             <div className="absolute inset-0 bg-indigo-500/5 group-hover:bg-transparent transition-colors" />
                         </div>
                     </div>

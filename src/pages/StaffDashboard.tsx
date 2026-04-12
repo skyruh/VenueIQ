@@ -119,6 +119,13 @@ const StaffDashboard: React.FC = () => {
                         </motion.div>
                     ))}
                 </div>
+                <div className="p-4 border-t border-white/5 opacity-50 grayscale hover:grayscale-0 transition-all cursor-not-allowed">
+                    <div className="flex items-center gap-2 mb-2">
+                        <MapPin className="w-4 h-4 text-slate-500" />
+                        <span className="text-[10px] font-bold uppercase text-slate-500">Venue Map</span>
+                    </div>
+                    <div className="text-[9px] text-slate-600 italic">Under Development</div>
+                </div>
             </aside>
 
             {/* Detail View (Chat) */}
