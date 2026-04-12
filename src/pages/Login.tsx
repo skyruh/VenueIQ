@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { LogIn, Shield, Users, MapPin } from 'lucide-react';
+import { LogIn, MapPin } from 'lucide-react';
 
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../services/firebase';
