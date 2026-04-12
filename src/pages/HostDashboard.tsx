@@ -81,8 +81,9 @@ const HostDashboard: React.FC = () => {
                                         <span className="text-slate-400 text-xs md:text-sm">{node.name}</span>
                                         <Clock className={`w-3 h-3 md:w-4 md:h-4 ${node.avgWaitTime > 15 ? 'text-red-500 font-bold' : 'text-blue-400'}`} />
                                     </div>
-                                    <div className="text-xl md:text-2xl font-bold">{node.avgWaitTime} mins</div>
-                                    <div className="text-[9px] md:text-[10px] text-slate-500 font-medium">{node.crowdCount} attendees • {node.staffCount} staff</div>
+                                    <div className="text-xl md:text-2xl font-bold leading-tight">{node.avgWaitTime} mins</div>
+                                    <div className="text-[8px] uppercase tracking-wider text-slate-500 font-bold mb-1">Entry Wait</div>
+                                    <div className="text-[9px] md:text-[10px] text-slate-400 font-medium">{node.crowdCount} attendees • {node.staffCount} staff</div>
                                 </div>
                             )) : (
                                 <div className="text-center py-4 text-slate-600 italic text-xs">Waiting for venue sync...</div>
