@@ -4,6 +4,7 @@ import { LogIn, Shield, Users, MapPin } from 'lucide-react';
 
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../services/firebase';
+import { getUserRole } from '../services/userService';
 
 const Login: React.FC = () => {
     const [email, setEmail] = useState('');
@@ -16,7 +17,25 @@ const Login: React.FC = () => {
         setIsLoading(true);
         setError(null);
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            if (user) {
+                const role = await getUserRole(user.uid, user.email || '');
+
+                // Redirection Logic
+                switch (role) {
+                    case 'host':
+                        window.location.href = '/host';
+                        break;
+                    case 'staff':
+                        window.location.href = '/staff';
+                        break;
+                    default:
+                        window.location.href = '/participant';
+                        break;
+                }
+            }
         } catch (err: any) {
             setError(err.message || 'Failed to login');
             setIsLoading(false);
@@ -96,38 +115,6 @@ const Login: React.FC = () => {
                         )}
                     </button>
                 </form>
-
-                <div className="mt-8 pt-8 border-t border-slate-800/50">
-                    <div className="grid grid-cols-3 gap-4">
-                        <div
-                            onClick={() => window.location.href = '/host'}
-                            className="text-center group cursor-pointer"
-                        >
-                            <div className="w-10 h-10 rounded-lg bg-slate-900 flex items-center justify-center mx-auto mb-2 text-slate-500 group-hover:text-indigo-400 group-hover:bg-indigo-400/10 transition-colors">
-                                <Shield className="w-5 h-5" />
-                            </div>
-                            <span className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Host</span>
-                        </div>
-                        <div
-                            onClick={() => window.location.href = '/staff'}
-                            className="text-center group cursor-pointer"
-                        >
-                            <div className="w-10 h-10 rounded-lg bg-slate-900 flex items-center justify-center mx-auto mb-2 text-slate-500 group-hover:text-blue-400 group-hover:bg-blue-400/10 transition-colors">
-                                <Users className="w-5 h-5" />
-                            </div>
-                            <span className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Staff</span>
-                        </div>
-                        <div
-                            onClick={() => window.location.href = '/participant'}
-                            className="text-center group cursor-pointer"
-                        >
-                            <div className="w-10 h-10 rounded-lg bg-slate-900 flex items-center justify-center mx-auto mb-2 text-slate-500 group-hover:text-emerald-400 group-hover:bg-emerald-400/10 transition-colors">
-                                <Users className="w-5 h-5" />
-                            </div>
-                            <span className="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Attendee</span>
-                        </div>
-                    </div>
-                </div>
             </motion.div>
         </div>
     );
