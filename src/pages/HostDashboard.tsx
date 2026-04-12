@@ -109,10 +109,6 @@ const HostDashboard: React.FC = () => {
 
                 {/* Center - Map View */}
                 <section className="lg:col-span-6 glass rounded-3xl md:rounded-4xl relative overflow-hidden flex flex-col min-h-[300px] md:min-h-0">
-                    <div className="absolute top-4 left-4 z-10 flex gap-2">
-                        <button className="bg-slate-900/80 backdrop-blur border border-slate-700 px-2 md:px-3 py-1 md:py-1.5 rounded-lg text-[10px] md:text-xs font-medium shadow-xl">Heatmap</button>
-                        <button className="bg-slate-800/40 backdrop-blur border border-slate-700/50 px-2 md:px-3 py-1 md:py-1.5 rounded-lg text-[10px] md:text-xs text-slate-400 hover:bg-slate-800/80 transition-all font-medium">3D View</button>
-                    </div>
 
                     <div className="flex-1 bg-slate-900 flex items-center justify-center relative">
                         <div className="flex flex-col items-center gap-3">
@@ -125,28 +121,8 @@ const HostDashboard: React.FC = () => {
                         </div>
                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/50 pointer-events-none" />
 
-                        {/* Pulsing Hotspot Marker Example */}
-                        <div className="absolute top-1/3 left-1/4 w-8 h-8 md:w-12 md:h-12 bg-red-500/20 rounded-full flex items-center justify-center border border-red-500/50 animate-pulse">
-                            <div className="w-1.5 h-1.5 md:w-2 md:h-2 bg-red-500 rounded-full shadow-[0_0_10px_#ef4444]" />
-                        </div>
-                        <div className="absolute top-1/2 left-1/2 w-6 h-6 md:w-8 md:h-8 bg-indigo-500/20 rounded-full flex items-center justify-center border border-indigo-500/50 animate-pulse">
-                            <div className="w-1 h-1 md:w-1.5 md:h-1.5 bg-indigo-500 rounded-full shadow-[0_0_10px_#6366f1]" />
-                        </div>
                     </div>
 
-                    <div className="h-16 md:h-20 glass border-t border-white/5 flex items-center justify-between px-4 md:px-6 shrink-0">
-                        <div className="text-[10px] md:text-sm font-medium">Node: <span className="text-indigo-400 font-bold ml-1 uppercase">Gate A-North</span></div>
-                        <div className="flex gap-3 md:gap-4">
-                            <div className="text-center">
-                                <div className="text-[9px] md:text-[10px] text-slate-500 uppercase">Wait</div>
-                                <div className="text-xs md:text-sm font-bold text-red-400">22 mins</div>
-                            </div>
-                            <div className="text-center border-l border-white/10 pl-3 md:pl-4">
-                                <div className="text-[9px] md:text-[10px] text-slate-500 uppercase">Input</div>
-                                <div className="text-xs md:text-sm font-bold text-slate-200">800/m</div>
-                            </div>
-                        </div>
-                    </div>
                 </section>
 
                 {/* Right Sidebar - AI Insights */}
