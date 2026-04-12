@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import {
-    Map as MapIcon,
-    Calendar,
-    AlertCircle,
-    Send,
-    CheckCircle,
+CheckCircle,
     MapPin,
-    Construction
+    Construction,
+    Camera,
+    Image as ImageIcon,
+    X
 } from 'lucide-react';
 import { classifyIssue } from '../services/aiService';
 import { reportIncident, listenToVenueState, type VenueNode } from '../services/venueService';
@@ -23,6 +21,7 @@ const ParticipantDashboard: React.FC = () => {
     const [isReporting, setIsReporting] = useState(false);
     const [reportSuccess, setReportSuccess] = useState(false);
     const [nodes, setNodes] = useState<VenueNode[]>(fallbackNodes);
+    const [attachedImage, setAttachedImage] = useState<string | null>(null);
 
     useEffect(() => {
         const unsubscribe = listenToVenueState((data) => {
@@ -48,6 +47,7 @@ const ParticipantDashboard: React.FC = () => {
 
             setReportSuccess(true);
             setReportText('');
+            setAttachedImage(null);
             setTimeout(() => setReportSuccess(false), 3000);
         } catch (err) {
             console.error(err);
@@ -135,7 +135,7 @@ const ParticipantDashboard: React.FC = () => {
                                 </div>
                             </div>
 
-                            <form onSubmit={handleReport} className="space-y-4">
+                            <div className="relative">
                                 <textarea
                                     value={reportText}
                                     onChange={(e) => setReportText(e.target.value)}
@@ -143,37 +143,61 @@ const ParticipantDashboard: React.FC = () => {
                                     className="w-full bg-slate-900 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 min-h-[120px]"
                                     required
                                 />
-                                <button
-                                    disabled={isReporting || reportSuccess}
-                                    className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-600/20 transition-all active:scale-95 flex items-center justify-center gap-2"
-                                >
-                                    {isReporting ? (
-                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                    ) : reportSuccess ? (
-                                        <>
-                                            <CheckCircle className="w-5 h-5" />
-                                            Report Received
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Send className="w-4 h-4" />
-                                            Submit Report
-                                        </>
-                                    )}
-                                </button>
-                            </form>
-                            {!reportSuccess && (
-                                <p className="text-[10px] text-center text-slate-600 mt-4 italic">
-                                    VenueIQ AI will automatically route your report to the nearest staff unit.
-                                </p>
-                            )}
-                        </div>
-                    </div>
-                )}
-            </main>
+                                <div className="absolute bottom-3 right-3 flex gap-2">
+                                    <input
+                                        type="file"
+                                        id="file-upload"
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={(e) => {
+                                            if (e.target.files?.[0]) {
+                                                setAttachedImage(URL.createObjectURL(e.target.files[0]));
+                                            }
+                                        }}
+                                    />
+                                    <label
+                                        htmlFor="file-upload"
+                                        className="p-2 bg-slate-800 hover:bg-slate-700 rounded-xl cursor-pointer transition-colors border border-white/5"
+                                    >
+                                        <Camera className="w-4 h-4 text-slate-400" />
+                                    </label>
+                                </div>
+                            </div>
 
-            {/* Bottom Navigation */}
-            <nav className="fixed bottom-0 left-0 right-0 glass-dark border-t border-white/5 h-20 px-6 flex items-center justify-between z-50">
+                            {attachedImage && (
+                                <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-indigo-500/30">
+                                    <img src={attachedImage} className="w-full h-full object-cover" alt="Attached" />
+                                    <button
+                                        type="button"
+                                        onClick={() => setAttachedImage(null)}
+                                        className="absolute top-1 right-1 bg-red-500 rounded-full p-1 shadow-lg"
+                                    >
+                                        <X className="w-3 h-3 text-white" />
+                                    </button>
+                                </div>
+                            )}
+
+                            <button
+                                disabled={isReporting || reportSuccess}
+                                className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-600/20 transition-all active:scale-95 flex items-center justify-center gap-2"
+                            >
+                                {isReporting ? (
+                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                ) : reportSuccess ? (
+                                    "Report Received"
+                                ) : (
+                                    "Submit Report"
+                                )}
+                            </button>
+                        </form>
+                    </div>
+                    </div>
+    )
+}
+            </main >
+
+    {/* Bottom Navigation */ }
+    < nav className = "fixed bottom-0 left-0 right-0 glass-dark border-t border-white/5 h-20 px-6 flex items-center justify-between z-50" >
                 <button
                     onClick={() => setActiveTab('map')}
                     className={`flex flex-col items-center gap-1 ${activeTab === 'map' ? 'text-indigo-400' : 'text-slate-500'}`}
@@ -195,8 +219,8 @@ const ParticipantDashboard: React.FC = () => {
                     <AlertCircle className="w-5 h-5" />
                     <span className="text-[10px] font-bold uppercase tracking-tighter">Report</span>
                 </button>
-            </nav>
-        </div>
+            </nav >
+        </div >
     );
 };
 
