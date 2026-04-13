@@ -42,9 +42,9 @@ const HostDashboard: React.FC = () => {
     return (
         <div className="min-h-screen w-full bg-[#020617] text-slate-100 flex flex-col p-3 md:p-6 gap-4 md:gap-6 overflow-x-hidden">
             {/* Header */}
-            <header className="flex items-center justify-between glass p-3 md:p-4 rounded-2xl">
+            <header className="flex items-center justify-between glass p-3 md:p-4 rounded-2xl" role="banner">
                 <div className="flex items-center gap-2 md:gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 bg-indigo-600 rounded-xl flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 md:w-10 md:h-10 bg-indigo-600 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true">
                         <MapIcon className="w-5 h-5 md:w-6 md:h-6 text-white" />
                     </div>
                     <div className="min-w-0">
@@ -56,13 +56,14 @@ const HostDashboard: React.FC = () => {
                 <div className="flex items-center gap-3 md:gap-4">
                     <button
                         onClick={handleEmergency}
+                        aria-label={isEmergencyActive ? 'Emergency Active - Click to stop' : 'Trigger Emergency Broadcast'}
                         className={`flex ${isEmergencyActive ? 'bg-red-600 text-white' : 'bg-red-600/10 text-red-500'} border border-red-500/20 px-3 md:px-4 py-2 rounded-xl text-[10px] md:text-sm font-bold items-center gap-2 transition-all shrink-0`}
                     >
-                        <ShieldAlert className="w-3 h-3 md:w-4 md:h-4" />
+                        <ShieldAlert className="w-3 h-3 md:w-4 md:h-4" aria-hidden="true" />
                         <span className="hidden sm:inline">{isEmergencyActive ? 'EMERGENCY ACTIVE' : 'EMERGENCY BROADCAST'}</span>
                         <span className="sm:hidden">{isEmergencyActive ? 'ACTIVE' : 'ALERT'}</span>
                     </button>
-                    <div className="flex items-center">
+                    <div className="flex items-center" aria-label="User profile">
                         <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold shrink-0">JD</div>
                     </div>
                 </div>
@@ -74,19 +75,19 @@ const HostDashboard: React.FC = () => {
                     <div className="glass p-4 md:p-5 rounded-3xl space-y-4">
                         <h2 className="text-[10px] md:text-sm font-semibold uppercase tracking-wider text-slate-500">Live Metrics</h2>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 md:gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 md:gap-4" role="list">
                             {nodes.length > 0 ? nodes.map(node => (
-                                <div key={node.id} className={`${node.avgWaitTime > 15 ? 'bg-red-500/10 border-red-500/20' : 'bg-slate-900/40 border-slate-800/50'} p-3 md:p-4 rounded-2xl border transition-colors`}>
+                                <div key={node.id} role="listitem" aria-labelledby={`node-name-${node.id}`} className={`${node.avgWaitTime > 15 ? 'bg-red-500/10 border-red-500/20' : 'bg-slate-900/40 border-slate-800/50'} p-3 md:p-4 rounded-2xl border transition-colors`}>
                                     <div className="flex items-center justify-between mb-1">
-                                        <span className="text-slate-400 text-xs md:text-sm">{node.name}</span>
-                                        <Clock className={`w-3 h-3 md:w-4 md:h-4 ${node.avgWaitTime > 15 ? 'text-red-500 font-bold' : 'text-blue-400'}`} />
+                                        <span id={`node-name-${node.id}`} className="text-slate-400 text-xs md:text-sm">{node.name}</span>
+                                        <Clock className={`w-3 h-3 md:w-4 md:h-4 ${node.avgWaitTime > 15 ? 'text-red-500 font-bold' : 'text-blue-400'}`} aria-hidden="true" />
                                     </div>
-                                    <div className="text-xl md:text-2xl font-bold leading-tight">{node.avgWaitTime} mins</div>
+                                    <div className="text-xl md:text-2xl font-bold leading-tight" aria-label={`Wait time ${node.avgWaitTime} minutes`}>{node.avgWaitTime} mins</div>
                                     <div className="text-[8px] uppercase tracking-wider text-slate-500 font-bold mb-1">Entry Wait</div>
                                     <div className="text-[9px] md:text-[10px] text-slate-400 font-medium">{node.crowdCount} attendees • {node.staffCount} staff</div>
                                 </div>
                             )) : (
-                                <div className="text-center py-4 text-slate-600 italic text-xs">Waiting for venue sync...</div>
+                                <div className="text-center py-4 text-slate-600 italic text-xs" role="status">Waiting for venue sync...</div>
                             )}
                         </div>
                     </div>

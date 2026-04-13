@@ -1,73 +1,59 @@
-# React + TypeScript + Vite
+# VenueIQ • Intelligent Event Coordination Platform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**VenueIQ** is a smart, dynamic assistant designed to streamline stadium and event management through real-time AI triage and staff coordination. Built for the **PromptWars: Virtual** challenge, it demonstrates a shift from code-intensive workflows to prompt-driven, GenAI-powered logic.
 
-Currently, two official plugins are available:
+## 🚀 Live Preview
+**[Insert Deployed Link Here]**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 🎯 Chosen Vertical
+**Event & Venue Management**
+*Focused on: High-surge crowd control, real-time emergency triage, and dynamic staff redeployment.*
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🧠 Approach & Logic
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### AI-Driven Triage
+At the heart of VenueIQ is the **AI Triage System**. When a participant reports an issue (e.g., "Water spill at block 3"), the system doesn't just log it—it uses **Google Gemini 1.5 Flash** to:
+1.  **Classify** the issue (Medical, Safety, Maintenance, or Info).
+2.  **Determine Urgency** (Low, Medium, Critical).
+3.  **Provide Contextual Reasoning** for the classification.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Smart Staff Redistribution
+The **Command Center (Host Dashboard)** uses AI to analyze venue gate statuses. By evaluating wait times and crowd counts across all entrances, Gemini suggests the most efficient staff redeployments to minimize total attendee wait time.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 🛠️ How it Works
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Tech Stack
+- **Frontend**: React 19 + TypeScript + Vite.
+- **Styling**: Tailwind CSS + Framer Motion (for fluid, "weightless" UI).
+- **Backend/Services**: 
+    - **Firebase Authentication**: Secure role-based access.
+    - **Firebase Realtime Database**: For live venue status sync.
+    - **Google Generative AI SDK**: Powering the intelligent coordination logic.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Role-Based Experience
+- **Host (Command)**: High-level overview with AI insights and emergency broadcast capability.
+- **Staff (Field)**: Mobile-optimized task list and real-time coordination chat.
+- **Participant (Attendee)**: Real-time gate status (wait times) and AI-supported incident reporting.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+---
+
+## 📝 Assumptions Made
+- **Venue Topology**: Assumes a standard segmented stadium layout with multiple entrance "nodes".
+- **Dynamic Data**: In this demo, venue node data is simulated to demonstrate real-time AI reactive behavior.
+- **Internet Connectivity**: Assumes stable field connectivity for real-time Firebase sync.
+
+---
+
+## 🧪 Testing State
+Validated via **Vitest** unit tests for core AI classification and triage logic. Run `npm test` to verify functional correctness.
+
+---
+
+## ♿ Accessibility
+Built with standard ARIA landmarks, semantic HTML5 structure, and inclusive UI patterns to ensure usability for all event staff and attendees.

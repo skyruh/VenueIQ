@@ -66,50 +66,57 @@ const Login: React.FC = () => {
                     <p className="text-sm md:text-base text-slate-400">Intelligent Coordination Platform</p>
                 </div>
 
-                <form onSubmit={handleLogin} className="space-y-6">
+                <form onSubmit={handleLogin} className="space-y-6" aria-labelledby="login-title">
                     {error && (
                         <motion.div
                             initial={{ opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
                             className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-xl text-sm text-center"
+                            role="alert"
+                            aria-live="polite"
                         >
                             {error}
                         </motion.div>
                     )}
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
+                        <label htmlFor="email" className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
                         <input
+                            id="email"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="name@venue.com"
                             className="w-full bg-slate-900/50 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
                             required
+                            aria-required="true"
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-slate-300 ml-1">Access Token / Password</label>
+                        <label htmlFor="password" className="text-sm font-medium text-slate-300 ml-1">Access Token / Password</label>
                         <input
+                            id="password"
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
                             className="w-full bg-slate-900/50 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
                             required
+                            aria-required="true"
                         />
                     </div>
 
                     <button
                         type="submit"
                         disabled={isLoading}
+                        aria-label={isLoading ? "Logging in..." : "Access Dashboard"}
                         className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 disabled:opacity-50"
                     >
                         {isLoading ? (
-                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" aria-hidden="true" />
                         ) : (
                             <>
-                                <LogIn className="w-5 h-5" />
+                                <LogIn className="w-5 h-5" aria-hidden="true" />
                                 Access Dashboard
                             </>
                         )}

@@ -3,12 +3,9 @@ import {
     Map as MapIcon,
     Calendar,
     AlertCircle,
-    Send,
-    CheckCircle,
     MapPin,
     Construction,
     Camera,
-    Image as ImageIcon,
     X
 } from 'lucide-react';
 import { classifyIssue } from '../services/aiService';
@@ -82,9 +79,9 @@ const ParticipantDashboard: React.FC = () => {
                     <div className="space-y-6">
                         <div className="glass p-5 rounded-3xl space-y-4 border-indigo-500/20">
                             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500">Live Entrances</h2>
-                            <div className="space-y-3">
+                            <div className="space-y-3" role="list">
                                 {nodes.map(node => (
-                                    <div key={node.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5">
+                                    <div key={node.id} role="listitem" className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5">
                                         <div>
                                             <div className="text-sm font-semibold">{node.name}</div>
                                             <div className={`text-[10px] ${node.avgWaitTime > 15 ? 'text-amber-400 font-bold' : 'text-slate-500'}`}>
@@ -92,7 +89,7 @@ const ParticipantDashboard: React.FC = () => {
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <div className={`text-lg font-bold ${node.avgWaitTime > 15 ? 'text-red-400' : 'text-slate-100'}`}>{node.avgWaitTime} mins</div>
+                                            <div className={`text-lg font-bold ${node.avgWaitTime > 15 ? 'text-red-400' : 'text-slate-100'}`} aria-label={`${node.avgWaitTime} minutes wait`}>{node.avgWaitTime} mins</div>
                                             <div className="text-[10px] text-slate-600 uppercase tracking-tighter">Entry Wait</div>
                                         </div>
                                     </div>
@@ -149,6 +146,7 @@ const ParticipantDashboard: React.FC = () => {
                                         value={reportText}
                                         onChange={(e) => setReportText(e.target.value)}
                                         placeholder="Describe the issue... (e.g. 'Water spill at block 3')"
+                                        aria-label="Description of the issue"
                                         className="w-full bg-slate-900 border border-white/10 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 min-h-[120px]"
                                         required
                                     />
@@ -205,26 +203,32 @@ const ParticipantDashboard: React.FC = () => {
             </main>
 
             {/* Bottom Navigation */}
-            <nav className="fixed bottom-0 left-0 right-0 glass-dark border-t border-white/5 h-20 px-6 flex items-center justify-between z-50">
+            <nav className="fixed bottom-0 left-0 right-0 glass-dark border-t border-white/5 h-20 px-6 flex items-center justify-between z-50" role="navigation" aria-label="Main menu">
                 <button
                     onClick={() => setActiveTab('map')}
+                    aria-label="Venue Status"
+                    aria-current={activeTab === 'map' ? 'page' : undefined}
                     className={`flex flex-col items-center gap-1 ${activeTab === 'map' ? 'text-indigo-400' : 'text-slate-500'}`}
                 >
-                    <MapIcon className="w-5 h-5" />
+                    <MapIcon className="w-5 h-5" aria-hidden="true" />
                     <span className="text-[10px] font-bold uppercase tracking-tighter">Status</span>
                 </button>
                 <button
                     onClick={() => setActiveTab('schedule')}
+                    aria-label="Event Schedule"
+                    aria-current={activeTab === 'schedule' ? 'page' : undefined}
                     className={`flex flex-col items-center gap-1 ${activeTab === 'schedule' ? 'text-indigo-400' : 'text-slate-500'}`}
                 >
-                    <Calendar className="w-5 h-5" />
+                    <Calendar className="w-5 h-5" aria-hidden="true" />
                     <span className="text-[10px] font-bold uppercase tracking-tighter">Schedule</span>
                 </button>
                 <button
                     onClick={() => setActiveTab('report')}
+                    aria-label="Report Issue"
+                    aria-current={activeTab === 'report' ? 'page' : undefined}
                     className={`flex flex-col items-center gap-1 ${activeTab === 'report' ? 'text-indigo-400' : 'text-slate-500'}`}
                 >
-                    <AlertCircle className="w-5 h-5" />
+                    <AlertCircle className="w-5 h-5" aria-hidden="true" />
                     <span className="text-[10px] font-bold uppercase tracking-tighter">Report</span>
                 </button>
             </nav>
