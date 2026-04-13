@@ -10,6 +10,12 @@ export interface VenueNode {
     lastUpdated: number;
 }
 
+export interface SystemConfig {
+    mode: 'live' | 'layout';
+    attendeeVisibility: 'restricted' | 'full';
+    lastUpdated: number;
+}
+
 export interface Incident {
     id?: string;
     description: string;
@@ -56,5 +62,26 @@ export const triggerEmergency = (message: string) => {
         active: true,
         message,
         timestamp: serverTimestamp()
+    });
+};
+
+/**
+ * Global Configuration: Syncs modes and visibility
+ */
+export const syncSystemConfig = (config: Omit<SystemConfig, 'lastUpdated'>) => {
+    return set(ref(db, 'system/config'), {
+        ...config,
+        lastUpdated: Date.now()
+    });
+};
+
+export const listenToSystemConfig = (callback: (config: SystemConfig) => void) => {
+    const configRef = ref(db, 'system/config');
+    return onValue(configRef, (snapshot) => {
+        if (snapshot.exists()) {
+            callback(snapshot.val());
+        } else {
+            callback({ mode: 'layout', attendeeVisibility: 'restricted', lastUpdated: Date.now() });
+        }
     });
 };

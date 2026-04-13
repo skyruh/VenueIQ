@@ -7,11 +7,24 @@
 
 ---
 
-## 🎯 Chosen Vertical
-**Event & Venue Management**
-*Focused on: High-surge crowd control, real-time emergency triage, and dynamic staff redeployment.*
+## 🚀 Key Features
 
----
+### 1. Hybrid Venue Coordination System
+A dynamic viewport engine that allows the **Command Center (Host)** to toggle between:
+- **Spatial Layout Mode**: An interactive map overlaying live entry/exit gate metrics, crowd size, and wait times.
+- **Live Feed Mode**: High-fidelity video monitoring (simulated) of specific venue sectors.
+
+### 2. AI-Driven "Restricted View"
+Leveraging **Google Gemini 1.5 Flash**, VenueIQ provides privacy-first transparency:
+- If video access is restricted by security, attendees receive **summarized critical insights** (e.g., congestion alerts, recommended entry points) synthesized directly from venue telemetry.
+- Full access mode allows participants to view live feeds with integrated peak-flow analytics.
+
+### 3. Intelligent Triage & Staffing
+- **Auto-Triage**: Real-time classification of attendee reports (Medical, Safety, Maintenance) using Gemini.
+- **Staff Suggester**: AI-driven redistribution logic to minimize bottlenecking at entrances.
+
+### 4. Real-Time Sync
+Powered by **Firebase**, ensuring all dashboards (Host, Staff, Participant) stay perfectly synchronized with the global system configuration.
 
 ## 🧠 Approach & Logic
 
@@ -28,13 +41,11 @@ The **Command Center (Host Dashboard)** uses AI to analyze venue gate statuses. 
 
 ## 🛠️ How it Works
 
-### Tech Stack
-- **Frontend**: React 19 + TypeScript + Vite.
-- **Styling**: Tailwind CSS + Framer Motion (for fluid, "weightless" UI).
-- **Backend/Services**: 
-    - **Firebase Authentication**: Secure role-based access.
-    - **Firebase Realtime Database**: For live venue status sync.
-    - **Google Generative AI SDK**: Powering the intelligent coordination logic.
+### Tech Stack / Google Services
+- **Google Gemini 1.5 Flash**: Orchestrates triage, action suggestions, and venue insight generation.
+- **Firebase (Auth, RTDB, Firestore)**: Backend infrastructure for authentication and synchronized state.
+- **Vite + React + Tailwind**: Modern, accessible, and high-performance UI.
+- **Vitest**: Robust test suite for core AI and venue logic.
 
 ### Role-Based Experience
 - **Host (Command)**: High-level overview with AI insights and emergency broadcast capability.
@@ -57,3 +68,6 @@ Validated via **Vitest** unit tests for core AI classification and triage logic.
 
 ## ♿ Accessibility
 Built with standard ARIA landmarks, semantic HTML5 structure, and inclusive UI patterns to ensure usability for all event staff and attendees.
+
+---
+*Created for the PromptWars: Virtual Hackathon - 2026*

@@ -6,11 +6,19 @@ import {
     Zap,
     ShieldAlert,
     ChevronRight,
-    TrendingDown,
-    Construction
+    TrendingDown
 } from 'lucide-react';
-import { listenToVenueState, triggerEmergency, type VenueNode } from '../services/venueService';
+import {
+    listenToVenueState,
+    triggerEmergency,
+    syncSystemConfig,
+    listenToSystemConfig,
+    type VenueNode,
+    type SystemConfig
+} from '../services/venueService';
 import { getStaffReassignmentSuggestions } from '../services/aiService';
+import VenueMap from '../components/VenueMap';
+import LiveFeed from '../components/LiveFeed';
 
 const HostDashboard: React.FC = () => {
     const fallbackNodes: VenueNode[] = [
@@ -22,6 +30,16 @@ const HostDashboard: React.FC = () => {
     const [nodes, setNodes] = useState<VenueNode[]>(fallbackNodes);
     const [suggestion, setSuggestion] = useState<string>('Redeploy 4 Staff from Sector B to Gate A for optimal throughput.');
     const [isEmergencyActive, setIsEmergencyActive] = useState(false);
+    const [config, setConfig] = useState<SystemConfig>({
+        mode: 'layout',
+        attendeeVisibility: 'restricted',
+        lastUpdated: Date.now()
+    });
+
+    useEffect(() => {
+        const unsubscribeConfig = listenToSystemConfig(setConfig);
+        return () => unsubscribeConfig();
+    }, []);
 
     useEffect(() => {
         const unsubscribe = listenToVenueState((data) => {
@@ -37,6 +55,14 @@ const HostDashboard: React.FC = () => {
         const msg = "IMMEDIATE EVACUATION: Please follow staff to nearest exit.";
         triggerEmergency(msg);
         setIsEmergencyActive(true);
+    };
+
+    const toggleMode = (mode: 'live' | 'layout') => {
+        syncSystemConfig({ ...config, mode });
+    };
+
+    const toggleVisibility = (visibility: 'restricted' | 'full') => {
+        syncSystemConfig({ ...config, attendeeVisibility: visibility });
     };
 
     return (
@@ -70,8 +96,44 @@ const HostDashboard: React.FC = () => {
             </header>
 
             <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
-                {/* Left Sidebar - Metrics */}
+                {/* Left Sidebar - Metrics & Controls */}
                 <aside className="lg:col-span-3 space-y-4 md:space-y-6">
+                    <div className="glass p-4 md:p-5 rounded-3xl space-y-4 border-indigo-500/10">
+                        <h2 className="text-[10px] md:text-sm font-semibold uppercase tracking-wider text-slate-500">System Mode</h2>
+                        <div className="flex p-1 bg-slate-900/50 rounded-xl border border-slate-800">
+                            <button
+                                onClick={() => toggleMode('layout')}
+                                className={`flex-1 py-2 text-[10px] font-bold rounded-lg transition-all ${config.mode === 'layout' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                            >
+                                LAYOUT
+                            </button>
+                            <button
+                                onClick={() => toggleMode('live')}
+                                className={`flex-1 py-2 text-[10px] font-bold rounded-lg transition-all ${config.mode === 'live' ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+                            >
+                                LIVE FEED
+                            </button>
+                        </div>
+
+                        <div className="pt-2">
+                            <h2 className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Participant View</h2>
+                            <div className="flex p-1 bg-slate-900/50 rounded-xl border border-slate-800">
+                                <button
+                                    onClick={() => toggleVisibility('restricted')}
+                                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg transition-all ${config.attendeeVisibility === 'restricted' ? 'bg-amber-600/20 text-amber-500 border border-amber-500/20' : 'text-slate-600 hover:text-slate-400'}`}
+                                >
+                                    RESTRICTED
+                                </button>
+                                <button
+                                    onClick={() => toggleVisibility('full')}
+                                    className={`flex-1 py-1.5 text-[9px] font-bold rounded-lg transition-all ${config.attendeeVisibility === 'full' ? 'bg-emerald-600/20 text-emerald-500 border border-emerald-500/20' : 'text-slate-600 hover:text-slate-400'}`}
+                                >
+                                    FULL ACCESS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div className="glass p-4 md:p-5 rounded-3xl space-y-4">
                         <h2 className="text-[10px] md:text-sm font-semibold uppercase tracking-wider text-slate-500">Live Metrics</h2>
 
@@ -108,22 +170,24 @@ const HostDashboard: React.FC = () => {
                     </div>
                 </aside>
 
-                {/* Center - Map View */}
-                <section className="lg:col-span-6 glass rounded-3xl md:rounded-4xl relative overflow-hidden flex flex-col min-h-[300px] md:min-h-0">
-
-                    <div className="flex-1 bg-slate-900 flex items-center justify-center relative">
-                        <div className="flex flex-col items-center gap-3">
-                            <Construction className="w-16 h-16 md:w-20 md:h-20 text-slate-800/40" />
-                            <div className="flex items-center gap-2 text-slate-700">
-                                <Construction className="w-3 h-3" />
-                                <span className="text-[10px] md:text-xs font-bold tracking-widest uppercase text-center">Map System (Under Development)</span>
-                                <Construction className="w-3 h-3" />
+                {/* Center - Live View */}
+                <section className="lg:col-span-6 flex flex-col gap-4 md:gap-6 min-h-[400px]">
+                    <div className="flex-1 glass rounded-3xl md:rounded-4xl relative overflow-hidden flex flex-col border-indigo-500/10">
+                        <div className="absolute top-6 left-6 z-20 flex items-center gap-3">
+                            <div className="bg-[#020617]/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/5 flex items-center gap-2">
+                                <div className={`w-2 h-2 rounded-full animate-pulse ${config.mode === 'live' ? 'bg-red-500' : 'bg-indigo-400'}`} />
+                                <span className="text-[10px] font-black tracking-widest uppercase">{config.mode} MODE</span>
                             </div>
                         </div>
-                        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/50 pointer-events-none" />
 
+                        <div className="flex-1 p-4 md:p-6 mt-12 overflow-hidden">
+                            {config.mode === 'layout' ? (
+                                <VenueMap nodes={nodes} />
+                            ) : (
+                                <LiveFeed nodes={nodes} />
+                            )}
+                        </div>
                     </div>
-
                 </section>
 
                 {/* Right Sidebar - AI Insights */}

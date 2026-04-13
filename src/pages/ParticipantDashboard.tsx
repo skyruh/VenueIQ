@@ -4,12 +4,19 @@ import {
     Calendar,
     AlertCircle,
     MapPin,
-    Construction,
     Camera,
     X
 } from 'lucide-react';
-import { classifyIssue } from '../services/aiService';
-import { reportIncident, listenToVenueState, type VenueNode } from '../services/venueService';
+import { classifyIssue, generateVenueInsights } from '../services/aiService';
+import {
+    listenToVenueState,
+    listenToSystemConfig,
+    reportIncident,
+    type VenueNode,
+    type SystemConfig
+} from '../services/venueService';
+import VenueMap from '../components/VenueMap';
+import LiveFeed from '../components/LiveFeed';
 
 const ParticipantDashboard: React.FC = () => {
     const fallbackNodes: VenueNode[] = [
@@ -24,15 +31,29 @@ const ParticipantDashboard: React.FC = () => {
     const [reportSuccess, setReportSuccess] = useState(false);
     const [nodes, setNodes] = useState<VenueNode[]>(fallbackNodes);
     const [attachedImage, setAttachedImage] = useState<string | null>(null);
+    const [insights, setInsights] = useState<string>('Synthesizing venue conditions...');
+    const [config, setConfig] = useState<SystemConfig>({
+        mode: 'layout',
+        attendeeVisibility: 'restricted',
+        lastUpdated: Date.now()
+    });
+
+    useEffect(() => {
+        const unsubscribeConfig = listenToSystemConfig(setConfig);
+        return () => unsubscribeConfig();
+    }, []);
 
     useEffect(() => {
         const unsubscribe = listenToVenueState((data) => {
             if (data && data.length > 0) {
                 setNodes(data);
+                if (config.attendeeVisibility === 'restricted') {
+                    generateVenueInsights(data).then(setInsights);
+                }
             }
         });
         return () => unsubscribe();
-    }, []);
+    }, [config.attendeeVisibility]);
 
     const handleReport = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -77,36 +98,29 @@ const ParticipantDashboard: React.FC = () => {
             <main className="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar pb-24">
                 {activeTab === 'map' && (
                     <div className="space-y-6">
-                        <div className="glass p-5 rounded-3xl space-y-4 border-indigo-500/20">
-                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500">Live Entrances</h2>
-                            <div className="space-y-3" role="list">
-                                {nodes.map(node => (
-                                    <div key={node.id} role="listitem" className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5">
-                                        <div>
-                                            <div className="text-sm font-semibold">{node.name}</div>
-                                            <div className={`text-[10px] ${node.avgWaitTime > 15 ? 'text-amber-400 font-bold' : 'text-slate-500'}`}>
-                                                {node.avgWaitTime > 15 ? '• HIGH SURGE' : '• Normal Traffic'}
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <div className={`text-lg font-bold ${node.avgWaitTime > 15 ? 'text-red-400' : 'text-slate-100'}`} aria-label={`${node.avgWaitTime} minutes wait`}>{node.avgWaitTime} mins</div>
-                                            <div className="text-[10px] text-slate-600 uppercase tracking-tighter">Entry Wait</div>
-                                        </div>
-                                    </div>
-                                ))}
+                        <div className="flex items-center justify-between px-2">
+                            <h2 className="text-xl font-bold font-display">Venue Status</h2>
+                            <div className="flex items-center gap-2 px-3 py-1 bg-indigo-500/10 rounded-full border border-indigo-500/20">
+                                <div className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-pulse" />
+                                <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-tighter">Live {config.mode}</span>
                             </div>
                         </div>
 
-                        <div className="glass aspect-video rounded-3xl bg-slate-900 border border-white/5 flex flex-col items-center justify-center relative overflow-hidden group">
-                            <div className="flex flex-col items-center gap-4 text-slate-700">
-                                <Construction className="w-12 h-12 opacity-20" />
-                                <div className="flex items-center gap-2">
-                                    <Construction className="w-4 h-4" />
-                                    <span className="text-xs font-bold uppercase tracking-widest">Interactive Venue Map (Under Development)</span>
-                                    <Construction className="w-4 h-4" />
+                        {/* Hybrid Viewport */}
+                        <div className="glass rounded-[2rem] overflow-hidden border-white/5 min-h-[300px]">
+                            {config.mode === 'layout' ? (
+                                <div className="p-4">
+                                    <VenueMap nodes={nodes} />
                                 </div>
-                            </div>
-                            <div className="absolute inset-0 bg-indigo-500/5 group-hover:bg-transparent transition-colors" />
+                            ) : (
+                                <div className="h-full">
+                                    <LiveFeed
+                                        nodes={nodes}
+                                        restricted={config.attendeeVisibility === 'restricted'}
+                                        insights={insights}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
